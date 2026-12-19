@@ -47,7 +47,7 @@ class RegulusPlugin(BasePlugin):
     Register it first in ``App(plugins=[...])`` so blocked calls never reach other plugins.
     """
 
-    def __init__(
+        def __init__(
         self,
         client: RegulusClient | None = None,
         *,
@@ -56,8 +56,35 @@ class RegulusPlugin(BasePlugin):
         timeout: float | None = None,
         name: str = "regulus",
     ) -> None:
+        """Initialize the plugin with an existing client or connection settings.
+
+        Raises ``ValueError`` if ``client`` is passed together with any of
+        ``base_url``, ``token``, or ``timeout``; configure those options on the
+        ``RegulusClient`` instance instead.
+        """
+        if client is not None:
+            ignored = [
+                param
+                for param, value in (
+                    ("base_url", base_url),
+                    ("token", token),
+                    ("timeout", timeout),
+                )
+                if value is not None
+            ]
+            if ignored:
+                joined = ", ".join(ignored)
+                raise ValueError(
+                    f"Cannot pass {joined} when 'client' is already provided; "
+                    "configure those options on the RegulusClient instance instead."
+                )
         super().__init__(name=name)
-        self.client = client or RegulusClient(base_url, token=token, timeout=timeout)
+        self.client = (
+            client
+            if client is not None
+            else RegulusClient(base_url, token=token, timeout=timeout)
+        )
+
 
     # ── run and agent ────────────────────────────────────────────────────────
 
