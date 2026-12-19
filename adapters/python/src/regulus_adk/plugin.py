@@ -47,7 +47,7 @@ class RegulusPlugin(BasePlugin):
     Register it first in ``App(plugins=[...])`` so blocked calls never reach other plugins.
     """
 
-        def __init__(
+          def __init__(
         self,
         client: RegulusClient | None = None,
         *,
