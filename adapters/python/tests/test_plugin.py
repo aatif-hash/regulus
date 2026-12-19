@@ -7,6 +7,7 @@ import pytest
 
 from regulus_adk import RegulusPlugin, RegulusUnavailableError
 from regulus_adk import state as rs
+from regulus_adk.client import RegulusClient
 
 from conftest import FakeControlPlane, block, call_tool, final_text, make_harness, text, tool_response
 
@@ -163,6 +164,24 @@ def test_plugin_without_timeout_follows_environment_then_default(monkeypatch):
     assert RegulusPlugin().client.timeout == 0.5
     monkeypatch.delenv("REGULUS_SERVER_TIMEOUT", raising=False)
     assert RegulusPlugin().client.timeout == 5.0
+
+
+def test_plugin_rejects_connection_args_when_client_is_provided():
+    c = RegulusClient("http://x", transport=httpx.MockTransport(lambda _: httpx.Response(200)))
+    with pytest.raises(ValueError, match="timeout"):
+        RegulusPlugin(client=c, timeout=5)
+    with pytest.raises(ValueError, match="base_url"):
+        RegulusPlugin(client=c, base_url="http://other")
+    with pytest.raises(ValueError, match="token"):
+        RegulusPlugin(client=c, token="tok")
+
+
+def test_plugin_accepts_client_alone_or_connection_args():
+    c = RegulusClient("http://x", transport=httpx.MockTransport(lambda _: httpx.Response(200)))
+    assert RegulusPlugin(client=c).client is c
+    plugin = RegulusPlugin(base_url="http://x", timeout=5)
+    assert isinstance(plugin.client, RegulusClient)
+    assert plugin.client.timeout == 5
 
 
 def _ok():
