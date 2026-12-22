@@ -162,6 +162,7 @@ API may change between minor versions.
 ### Fixed
 
 - `PurposeCodePolicyGuard` upper-cases purpose codes with `Locale.ROOT`, so lower-case codes such as `legitimate_interest` are no longer rejected under a Turkish default locale.
+- `RiskScoringTool` upper-cases sender and receiver country codes with `Locale.ROOT`, so lower-case codes such as `ir` (high-risk) and `im` (medium-risk) are still scored under a Turkish default locale (#287).
 - The ADK privacy plugin redacts an NHS Number whose digit groups are separated by a tab or
   newline, not only by spaces.
 - `RateLimiter` rejects a zero or negative `requestsPerSecond` or `burstCapacity` at construction with a named parameter, instead of throwing `/ by zero` from `getResetTime` or blocking every client (#282).
